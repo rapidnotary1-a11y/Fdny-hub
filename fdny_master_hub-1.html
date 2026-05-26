@@ -1,0 +1,610 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>FDNY Captain's Exam — Master Hub</title>
+<style>
+@import url('https://fonts.googleapis.com/css2?family=Bebas+Neue&family=DM+Sans:wght@300;400;500;600&family=DM+Mono:wght@400;500&display=swap');
+:root{--red:#C0392B;--red2:#E74C3C;--gold:#D4A017;--gold2:#F0C040;--dark:#0D0D0D;--dark2:#141414;--dark3:#1C1C1C;--dark4:#242424;--border:#2E2E2E;--text:#E8E8E8;--muted:#888;--green:#27AE60;--green2:#2ECC71}
+*{box-sizing:border-box;margin:0;padding:0}
+body{background:var(--dark);color:var(--text);font-family:'DM Sans',sans-serif;min-height:100vh;overflow-x:hidden}
+.header{background:var(--dark2);border-bottom:2px solid var(--red);padding:0 20px;position:sticky;top:0;z-index:100;display:flex;align-items:center;justify-content:space-between;height:58px}
+.header-logo{font-family:'Bebas Neue',sans-serif;font-size:24px;letter-spacing:2px;color:var(--text);display:flex;align-items:center;gap:10px}
+.header-logo span{color:var(--red2)}
+.header-badge{background:var(--red);color:#fff;font-size:10px;font-weight:600;padding:3px 8px;border-radius:3px;letter-spacing:1px}
+.exam-countdown{font-family:'DM Mono',monospace;font-size:11px;color:var(--gold);text-align:right}
+.exam-countdown .big{font-size:20px;font-weight:500;display:block}
+.nav{background:var(--dark2);border-bottom:1px solid var(--border);padding:0 12px;display:flex;gap:2px;overflow-x:auto}
+.nav::-webkit-scrollbar{height:2px}.nav::-webkit-scrollbar-thumb{background:var(--red)}
+.nav-btn{background:none;border:none;color:var(--muted);font-family:'DM Sans',sans-serif;font-size:11px;font-weight:500;padding:10px 12px;cursor:pointer;border-bottom:2px solid transparent;white-space:nowrap;transition:all 0.15s;letter-spacing:0.3px}
+.nav-btn:hover{color:var(--text)}.nav-btn.active{color:var(--red2);border-bottom-color:var(--red2)}
+.main{padding:16px;max-width:900px;margin:0 auto}
+.screen{display:none}.screen.active{display:block}
+.dash-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(140px,1fr));gap:10px;margin-bottom:20px}
+.stat-card{background:var(--dark3);border:1px solid var(--border);border-radius:8px;padding:14px;text-align:center}
+.stat-card .val{font-family:'Bebas Neue',sans-serif;font-size:32px;color:var(--red2);letter-spacing:1px}
+.stat-card .lbl{font-size:10px;color:var(--muted);margin-top:2px;letter-spacing:0.5px;text-transform:uppercase}
+.tool-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(240px,1fr));gap:12px}
+.tool-card{background:var(--dark3);border:1px solid var(--border);border-radius:8px;padding:16px;cursor:pointer;transition:all 0.2s;display:flex;flex-direction:column;gap:7px}
+.tool-card:hover{border-color:var(--red);background:var(--dark4);transform:translateY(-1px)}
+.tool-card .icon{font-size:24px}.tool-card .tool-name{font-family:'Bebas Neue',sans-serif;font-size:17px;letter-spacing:1px;color:var(--text)}
+.tool-card .tool-desc{font-size:12px;color:var(--muted);line-height:1.5}
+.tool-card .tool-meta{display:flex;align-items:center;gap:5px;margin-top:3px;flex-wrap:wrap}
+.pill{font-size:10px;padding:2px 7px;border-radius:20px;font-weight:600;letter-spacing:0.4px}
+.pill-red{background:rgba(192,57,43,0.2);color:var(--red2)}.pill-gold{background:rgba(212,160,23,0.2);color:var(--gold2)}
+.pill-green{background:rgba(39,174,96,0.2);color:var(--green2)}.pill-blue{background:rgba(52,152,219,0.2);color:#5DADE2}
+.section-hd{display:flex;align-items:center;gap:12px;margin-bottom:18px}
+.section-hd h2{font-family:'Bebas Neue',sans-serif;font-size:26px;letter-spacing:2px;color:var(--text)}
+.back-btn{background:var(--dark3);border:1px solid var(--border);color:var(--muted);font-size:12px;padding:5px 11px;border-radius:4px;cursor:pointer;font-family:'DM Sans',sans-serif;transition:all 0.15s}
+.back-btn:hover{color:var(--text);border-color:var(--text)}
+.q-header{display:flex;justify-content:space-between;align-items:center;margin-bottom:5px}
+.q-progress-bar{height:3px;background:var(--border);border-radius:2px;margin-bottom:18px;overflow:hidden}
+.q-progress-fill{height:100%;background:linear-gradient(90deg,var(--red),var(--red2));border-radius:2px;transition:width 0.4s}
+.q-meta-row{display:flex;gap:7px;align-items:center;margin-bottom:10px;flex-wrap:wrap}
+.q-num{font-size:11px;color:var(--muted);font-family:'DM Mono',monospace}
+.trap-banner{background:rgba(212,160,23,0.1);border:1px solid rgba(212,160,23,0.3);border-radius:4px;padding:7px 11px;font-size:12px;color:var(--gold2);margin-bottom:12px;display:flex;gap:6px;align-items:flex-start}
+.q-text{font-size:15px;font-weight:500;line-height:1.6;margin-bottom:16px;color:var(--text)}
+.opt{display:block;width:100%;text-align:left;background:var(--dark3);border:1px solid var(--border);border-radius:6px;padding:11px 14px;margin-bottom:7px;cursor:pointer;font-size:13px;color:var(--text);font-family:'DM Sans',sans-serif;transition:all 0.15s;line-height:1.4}
+.opt:hover:not(:disabled){background:var(--dark4);border-color:var(--muted)}
+.opt.correct{background:rgba(39,174,96,0.15);border-color:var(--green2);color:var(--green2)}
+.opt.wrong{background:rgba(192,57,43,0.15);border-color:var(--red2);color:#E57373}
+.opt.reveal{background:rgba(39,174,96,0.1);border-color:var(--green);color:var(--green2)}
+.feedback{background:var(--dark3);border:1px solid var(--border);border-radius:6px;padding:14px;margin-top:12px;font-size:13px;line-height:1.6;display:none}
+.feedback.show{display:block}
+.feedback .fb-correct{color:var(--green2);font-weight:600;margin-bottom:5px}
+.feedback .fb-wrong{color:var(--red2);font-weight:600;margin-bottom:5px}
+.feedback .fb-exp{color:var(--text);margin-bottom:7px}
+.feedback .fb-trap{color:var(--gold2);font-size:12px}
+.feedback .fb-hack{color:#5DADE2;font-size:12px;margin-top:4px}
+.feedback .fb-ref{color:var(--muted);font-size:11px;margin-top:5px;font-family:'DM Mono',monospace}
+.next-btn{background:var(--red);color:#fff;border:none;border-radius:6px;padding:11px 26px;font-size:13px;font-weight:600;cursor:pointer;margin-top:12px;font-family:'DM Sans',sans-serif;transition:background 0.15s;display:none}
+.next-btn.show{display:inline-block}.next-btn:hover{background:var(--red2)}
+.results{text-align:center;padding:28px 16px}
+.results .score-big{font-family:'Bebas Neue',sans-serif;font-size:64px;color:var(--red2);letter-spacing:4px}
+.results .score-sub{color:var(--muted);font-size:13px;margin-bottom:20px}
+.results-grid{display:flex;justify-content:center;gap:22px;margin:18px 0 24px;flex-wrap:wrap}
+.r-stat{text-align:center}.r-stat .rv{font-family:'Bebas Neue',sans-serif;font-size:28px;letter-spacing:1px}
+.r-stat .rl{font-size:10px;color:var(--muted);text-transform:uppercase;letter-spacing:0.5px}
+.missed-item{background:var(--dark3);border:1px solid var(--border);border-radius:6px;padding:11px;margin-bottom:7px;font-size:12px}
+.missed-item .mi-q{color:var(--text);margin-bottom:3px}
+.missed-item .mi-a{color:var(--green2)}
+.missed-item .mi-hack{color:#5DADE2;margin-top:3px}
+.btn-row{display:flex;gap:9px;justify-content:center;flex-wrap:wrap;margin-top:18px}
+.btn{border:none;border-radius:6px;padding:10px 20px;font-size:13px;font-weight:600;cursor:pointer;font-family:'DM Sans',sans-serif;transition:all 0.15s}
+.btn-primary{background:var(--red);color:#fff}.btn-primary:hover{background:var(--red2)}
+.btn-secondary{background:var(--dark3);color:var(--text);border:1px solid var(--border)}.btn-secondary:hover{border-color:var(--muted)}
+.cheat-section{margin-bottom:26px}
+.cheat-section h3{font-family:'Bebas Neue',sans-serif;font-size:18px;letter-spacing:1.5px;color:var(--gold2);margin-bottom:10px;padding-bottom:5px;border-bottom:1px solid var(--border)}
+.cheat-table{width:100%;border-collapse:collapse;font-size:13px}
+.cheat-table th{background:var(--dark3);color:var(--muted);font-size:10px;text-transform:uppercase;letter-spacing:0.5px;padding:7px 11px;text-align:left;border-bottom:1px solid var(--border)}
+.cheat-table td{padding:8px 11px;border-bottom:1px solid rgba(255,255,255,0.04);color:var(--text);vertical-align:top}
+.cheat-table tr:hover td{background:rgba(255,255,255,0.02)}
+.cheat-table .val{font-family:'DM Mono',monospace;color:var(--gold2);font-size:13px;font-weight:500}
+.trap-tag{display:inline-block;background:rgba(192,57,43,0.2);color:var(--red2);font-size:9px;padding:1px 5px;border-radius:3px;margin-left:5px;vertical-align:middle}
+.trap-card{background:var(--dark3);border:1px solid var(--border);border-left:3px solid var(--gold);border-radius:6px;padding:13px;margin-bottom:11px}
+.trap-card h4{font-size:12px;font-weight:600;color:var(--gold2);margin-bottom:7px;text-transform:uppercase;letter-spacing:0.5px}
+.swap-table{width:100%;border-collapse:collapse;font-size:12px}
+.swap-table td{padding:4px 7px;border-bottom:1px solid rgba(255,255,255,0.05)}
+.swap-table .wrong{color:#E57373}.swap-table .right{color:var(--green2);font-family:'DM Mono',monospace}
+.filter-row{display:flex;gap:7px;flex-wrap:wrap;margin-bottom:18px}
+.filter-btn{background:var(--dark3);border:1px solid var(--border);color:var(--muted);font-size:11px;padding:5px 13px;border-radius:20px;cursor:pointer;font-family:'DM Sans',sans-serif;transition:all 0.15s}
+.filter-btn:hover{border-color:var(--muted);color:var(--text)}.filter-btn.active{background:var(--red);border-color:var(--red);color:#fff}
+.score-bar-wrap{margin-bottom:12px}
+.score-bar-label{display:flex;justify-content:space-between;font-size:12px;margin-bottom:4px}
+.score-bar-label .topic-name{color:var(--text)}.score-bar-label .topic-pct{color:var(--muted);font-family:'DM Mono',monospace}
+.score-bar-bg{height:5px;background:var(--border);border-radius:3px;overflow:hidden}
+.score-bar-fill{height:100%;border-radius:3px;transition:width 0.6s}
+.empty-state{text-align:center;padding:40px 20px;color:var(--muted)}
+.empty-state .icon{font-size:36px;margin-bottom:10px}
+.empty-state p{font-size:13px;line-height:1.6}
+</style>
+</head>
+<body>
+<div class="header">
+  <div class="header-logo">🔴 <span>FDNY</span> CAPTAIN'S EXAM <span class="header-badge">MASTER HUB v2</span></div>
+  <div class="exam-countdown"><span class="big" id="days-left">--</span>DAYS TO EXAM</div>
+</div>
+<nav class="nav">
+  <button class="nav-btn active" onclick="showScreen('dashboard')">🏠 Home</button>
+  <button class="nav-btn" onclick="showScreen('sb-quiz')">📋 Safety Bulletins</button>
+  <button class="nav-btn" onclick="showScreen('tb-quiz')">🔧 Training Bulletins</button>
+  <button class="nav-btn" onclick="showScreen('fp-quiz')">🔥 FP Books</button>
+  <button class="nav-btn" onclick="showScreen('mmd-quiz')">👥 MMD</button>
+  <button class="nav-btn" onclick="showScreen('regs-quiz')">📜 Regulations</button>
+  <button class="nav-btn" onclick="showScreen('ladders-quiz')">🔺 Ladders</button>
+  <button class="nav-btn" onclick="showScreen('engine-quiz')">🚒 Engine Ops</button>
+  <button class="nav-btn" onclick="showScreen('cheatsheet')">📊 Cheat Sheet</button>
+  <button class="nav-btn" onclick="showScreen('traps')">⚠️ Traps</button>
+  <button class="nav-btn" onclick="showScreen('progress')">📈 Progress</button>
+</nav>
+<div class="main">
+
+<!-- DASHBOARD -->
+<div id="dashboard" class="screen active">
+  <div style="margin-bottom:18px">
+    <div style="font-family:'Bebas Neue',sans-serif;font-size:32px;letter-spacing:2px;color:var(--text)">CAPTAIN'S EXAM PREP</div>
+    <div style="font-size:12px;color:var(--muted);margin-top:3px">All study tools in one place — 150+ DCAS-style questions across 8 topic areas.</div>
+  </div>
+  <div class="dash-grid">
+    <div class="stat-card"><div class="val" id="ds-total">0</div><div class="lbl">Questions Answered</div></div>
+    <div class="stat-card"><div class="val" id="ds-correct">0</div><div class="lbl">Correct</div></div>
+    <div class="stat-card"><div class="val" id="ds-pct">--%</div><div class="lbl">Overall Accuracy</div></div>
+    <div class="stat-card"><div class="val" id="ds-sessions">0</div><div class="lbl">Sessions</div></div>
+  </div>
+  <div style="font-family:'Bebas Neue',sans-serif;font-size:14px;letter-spacing:1.5px;color:var(--muted);margin-bottom:11px">STUDY TOOLS</div>
+  <div class="tool-grid">
+    <div class="tool-card" onclick="showScreen('fp-quiz')"><div class="icon">🔥</div><div class="tool-name">Firefighting Procedures</div><div class="tool-desc">Brownstone, Rowframe, Private Dwellings, High Rise, Cellar fires — command decisions, hoseline assignments, position rules.</div><div class="tool-meta"><span class="pill pill-red">20 Questions</span><span class="pill pill-gold">Section 1 Heavy</span></div></div>
+    <div class="tool-card" onclick="showScreen('mmd-quiz')"><div class="icon">👥</div><div class="tool-name">Managing Members in Distress</div><div class="tool-desc">FAST unit rules, staging requirements, activation triggers, verbal contact vs eyesight — the word-swap traps DCAS loves.</div><div class="tool-meta"><span class="pill pill-red">15 Questions</span><span class="pill pill-gold">Trap Heavy</span></div></div>
+    <div class="tool-card" onclick="showScreen('regs-quiz')"><div class="icon">📜</div><div class="tool-name">Regulations</div><div class="tool-desc">SHALL vs SHOULD, disciplinary procedures, reporting chains, exact regulatory language — the number and language precision tests.</div><div class="tool-meta"><span class="pill pill-red">15 Questions</span><span class="pill pill-blue">Exact Language</span></div></div>
+    <div class="tool-card" onclick="showScreen('sb-quiz')"><div class="icon">📋</div><div class="tool-name">Safety Bulletins</div><div class="tool-desc">CIRS, Injury Reporting, Apparatus Accidents, Collision Reports — 20 DCAS-style questions with trap IDs.</div><div class="tool-meta"><span class="pill pill-red">20 Questions</span><span class="pill pill-gold">DCAS Style</span></div></div>
+    <div class="tool-card" onclick="showScreen('tb-quiz')"><div class="icon">🔧</div><div class="tool-name">Training Bulletins (AUCs)</div><div class="tool-desc">Standpipes, LPG, Fire Codes, Electric/AMI, Cell Sites, Crime Scene, Danger Zone.</div><div class="tool-meta"><span class="pill pill-red">10 Questions</span><span class="pill pill-blue">AUC Focus</span></div></div>
+    <div class="tool-card" onclick="showScreen('ladders-quiz')"><div class="icon">🔺</div><div class="tool-name">Ladders — Numbers</div><div class="tool-desc">Aerial pipe flow, TL specs, relay pressures — all the numerical values DCAS tests.</div><div class="tool-meta"><span class="pill pill-gold">Memorization</span><span class="pill pill-red">High TQ</span></div></div>
+    <div class="tool-card" onclick="showScreen('engine-quiz')"><div class="icon">🚒</div><div class="tool-name">Engine Operations</div><div class="tool-desc">Nozzle pressures, GPMs, deckpipe specs, smooth bore vs fog — the number traps they love.</div><div class="tool-meta"><span class="pill pill-red">Critical Numbers</span><span class="pill pill-green">Trap Heavy</span></div></div>
+    <div class="tool-card" onclick="showScreen('cheatsheet')"><div class="icon">📊</div><div class="tool-name">Apparatus Cheat Sheet</div><div class="tool-desc">Quick-reference: all nozzle pressures, GPMs, apparatus specs, timeframes.</div><div class="tool-meta"><span class="pill pill-blue">Reference</span><span class="pill pill-gold">Print Ready</span></div></div>
+    <div class="tool-card" onclick="showScreen('traps')"><div class="icon">⚠️</div><div class="tool-name">Trap Patterns</div><div class="tool-desc">SHALL vs SHOULD, role swaps, word substitutions, number traps — master list of DCAS tricks.</div><div class="tool-meta"><span class="pill pill-gold">Exam Strategy</span></div></div>
+  </div>
+</div>
+
+<!-- FP BOOKS -->
+<div id="fp-quiz" class="screen">
+  <div class="section-hd"><button class="back-btn" onclick="showScreen('dashboard')">← Back</button><h2>🔥 Firefighting Procedures</h2></div>
+  <div class="filter-row">
+    <button class="filter-btn active" onclick="startQuiz('fp','all',this)">All FP</button>
+    <button class="filter-btn" onclick="startQuiz('fp','Brownstone',this)">Brownstone</button>
+    <button class="filter-btn" onclick="startQuiz('fp','Rowframe',this)">Rowframe</button>
+    <button class="filter-btn" onclick="startQuiz('fp','PrivateDwelling',this)">Private Dwelling</button>
+    <button class="filter-btn" onclick="startQuiz('fp','HighRise',this)">High Rise</button>
+    <button class="filter-btn" onclick="startQuiz('fp','Cellar',this)">Cellar</button>
+  </div>
+  <div id="fp-quiz-area"></div>
+</div>
+
+<!-- MMD -->
+<div id="mmd-quiz" class="screen">
+  <div class="section-hd"><button class="back-btn" onclick="showScreen('dashboard')">← Back</button><h2>👥 Managing Members in Distress</h2></div>
+  <div id="mmd-quiz-area"></div>
+</div>
+
+<!-- REGULATIONS -->
+<div id="regs-quiz" class="screen">
+  <div class="section-hd"><button class="back-btn" onclick="showScreen('dashboard')">← Back</button><h2>📜 Regulations</h2></div>
+  <div class="filter-row">
+    <button class="filter-btn active" onclick="startQuiz('regs','all',this)">All Regs</button>
+    <button class="filter-btn" onclick="startQuiz('regs','Discipline',this)">Discipline</button>
+    <button class="filter-btn" onclick="startQuiz('regs','Reporting',this)">Reporting</button>
+    <button class="filter-btn" onclick="startQuiz('regs','Conduct',this)">Conduct</button>
+  </div>
+  <div id="regs-quiz-area"></div>
+</div>
+
+<!-- SAFETY BULLETINS -->
+<div id="sb-quiz" class="screen">
+  <div class="section-hd"><button class="back-btn" onclick="showScreen('dashboard')">← Back</button><h2>📋 Safety Bulletins</h2></div>
+  <div class="filter-row">
+    <button class="filter-btn active" onclick="startQuiz('sb','all',this)">All Topics</button>
+    <button class="filter-btn" onclick="startQuiz('sb','CIRS',this)">CIRS / Injury</button>
+    <button class="filter-btn" onclick="startQuiz('sb','Apparatus',this)">Apparatus</button>
+    <button class="filter-btn" onclick="startQuiz('sb','Collision',this)">Collision Reports</button>
+  </div>
+  <div id="sb-quiz-area"></div>
+</div>
+
+<!-- TRAINING BULLETINS -->
+<div id="tb-quiz" class="screen">
+  <div class="section-hd"><button class="back-btn" onclick="showScreen('dashboard')">← Back</button><h2>🔧 Training Bulletins</h2></div>
+  <div class="filter-row">
+    <button class="filter-btn active" onclick="startQuiz('tb','all',this)">All AUCs</button>
+    <button class="filter-btn" onclick="startQuiz('tb','Standpipe',this)">Standpipes</button>
+    <button class="filter-btn" onclick="startQuiz('tb','LPG',this)">LPG</button>
+    <button class="filter-btn" onclick="startQuiz('tb','Electric',this)">Electric / AMI</button>
+    <button class="filter-btn" onclick="startQuiz('tb','Crime',this)">Crime Scene</button>
+  </div>
+  <div id="tb-quiz-area"></div>
+</div>
+
+<!-- LADDERS -->
+<div id="ladders-quiz" class="screen">
+  <div class="section-hd"><button class="back-btn" onclick="showScreen('dashboard')">← Back</button><h2>🔺 Ladders Numbers</h2></div>
+  <div id="ladders-quiz-area"></div>
+</div>
+
+<!-- ENGINE OPS -->
+<div id="engine-quiz" class="screen">
+  <div class="section-hd"><button class="back-btn" onclick="showScreen('dashboard')">← Back</button><h2>🚒 Engine Operations</h2></div>
+  <div id="engine-quiz-area"></div>
+</div>
+
+<!-- CHEAT SHEET -->
+<div id="cheatsheet" class="screen">
+  <div class="section-hd"><button class="back-btn" onclick="showScreen('dashboard')">← Back</button><h2>📊 Apparatus Cheat Sheet</h2></div>
+  <div class="cheat-section"><h3>🔫 Nozzle Pressures & GPMs</h3>
+    <table class="cheat-table">
+      <tr><th>Nozzle</th><th>NP (psi)</th><th>GPM</th><th>Notes</th></tr>
+      <tr><td>1¾" Smooth Bore</td><td class="val">50 psi</td><td class="val">180 GPM</td><td></td></tr>
+      <tr><td>2½" Smooth Bore</td><td class="val">40 psi</td><td class="val">235 GPM</td><td><span class="trap-tag">TRAP</span> Not 50 psi</td></tr>
+      <tr><td>1¾" Fog</td><td class="val">100 psi</td><td class="val">200 GPM</td><td>Double smooth bore NP</td></tr>
+      <tr><td>2½" Fog</td><td class="val">100 psi</td><td class="val">300 GPM</td><td></td></tr>
+      <tr><td>Deckpipe 1⅛" Smooth</td><td class="val">80 psi</td><td class="val">600 GPM</td><td></td></tr>
+      <tr><td>Deckpipe 2½" tip</td><td class="val">116 psi</td><td class="val">2,000 GPM</td><td><span class="trap-tag">TRAP</span> Not 100 psi</td></tr>
+      <tr><td>TL Monitor 2" tip</td><td class="val">100 psi</td><td class="val">1,200 GPM</td><td></td></tr>
+      <tr><td>TL Akron Turbomaster</td><td class="val">100 psi</td><td class="val">1,250 GPM</td><td><span class="trap-tag">TRAP</span> 50 GPM more than 2" tip</td></tr>
+      <tr><td>Blitzfire</td><td class="val">175 psi max</td><td class="val">—</td><td><span class="trap-tag">TRAP</span> 2½" hose ONLY</td></tr>
+    </table>
+  </div>
+  <div class="cheat-section"><h3>🚒 Apparatus Flow Capacities</h3>
+    <table class="cheat-table">
+      <tr><th>Apparatus</th><th>GPM / Capacity</th><th>Key Fact</th></tr>
+      <tr><td>Standard Engine</td><td class="val">1,000 GPM</td><td>600 psi rated</td></tr>
+      <tr><td>Squad Company</td><td class="val">1,000 GPM</td><td><span class="trap-tag">TRAP</span> Not 2,000</td></tr>
+      <tr><td>Satellite Apparatus</td><td class="val">NO pump</td><td>Hosewagon only — unchecked 4½" inlet first</td></tr>
+      <tr><td>Superpumper — Draft</td><td class="val">5,250 GPM</td><td></td></tr>
+      <tr><td>Superpumper — Positive</td><td class="val">12,000 GPM</td><td></td></tr>
+      <tr><td>Superpumper Main Gun</td><td class="val">600 ft range</td><td></td></tr>
+      <tr><td>Booster Tank</td><td class="val">500 gallons</td><td><span class="trap-tag">TRAP</span> Not 1,000</td></tr>
+    </table>
+  </div>
+  <div class="cheat-section"><h3>🔺 Aerial / TL Key Numbers</h3>
+    <table class="cheat-table">
+      <tr><th>Spec</th><th>Value</th><th>Trap</th></tr>
+      <tr><td>Aerial Ladder Pipe Max Flow</td><td class="val">660 GPM</td><td><span class="trap-tag">TRAP</span> Not 400, 540, or 750</td></tr>
+      <tr><td>TL Flow Control Location</td><td class="val">Supply Pumper</td><td><span class="trap-tag">TRAP</span> Not at TL gated inlet</td></tr>
+      <tr><td>Relay — Operating Pumper receives</td><td class="val">95–155 psi</td><td>Hydrant 40-100 + 55 psi boost</td></tr>
+    </table>
+  </div>
+  <div class="cheat-section"><h3>⏱ Critical Timeframes</h3>
+    <table class="cheat-table">
+      <tr><th>Event</th><th>Deadline</th><th>Trap</th></tr>
+      <tr><td>Medical Officer notification (injury)</td><td class="val">24 hours</td><td><span class="trap-tag">TRAP</span> Collision = 48 hrs</td></tr>
+      <tr><td>Collision Report (MV-104)</td><td class="val">48 hours</td><td><span class="trap-tag">TRAP</span> Not 24 hrs</td></tr>
+      <tr><td>Bleach overexposure flush</td><td class="val">15 minutes</td><td><span class="trap-tag">TRAP</span> Not 5, 10, or 20</td></tr>
+      <tr><td>Standpipe construction trigger</td><td class="val">75 ft height</td><td></td></tr>
+      <tr><td>LPG Permit threshold</td><td class="val">400 SCF / 46 lbs</td><td></td></tr>
+      <tr><td>FAST unit — cellar fire reassignment</td><td class="val">IC discretion after 2nd line</td><td></td></tr>
+    </table>
+  </div>
+  <div class="cheat-section"><h3>🔥 FP Quick Reference</h3>
+    <table class="cheat-table">
+      <tr><th>Building Type</th><th>Key Rule</th><th>Trap</th></tr>
+      <tr><td>Brownstone — 1st hoseline</td><td class="val">Floor of fire</td><td><span class="trap-tag">TRAP</span> Not floor above</td></tr>
+      <tr><td>Rowframe — top floor fire</td><td class="val">Roof via aerial or adjoining</td><td></td></tr>
+      <tr><td>Private Dwelling — cellar fire</td><td class="val">Interior stair + exterior opening</td><td></td></tr>
+      <tr><td>High Rise — attack stair</td><td class="val">2 floors below fire floor</td><td><span class="trap-tag">TRAP</span> Not 1 floor below</td></tr>
+      <tr><td>Cellar — 2nd hoseline</td><td class="val">Backs up 1st line in cellar</td><td><span class="trap-tag">TRAP</span> Not covers stair</td></tr>
+    </table>
+  </div>
+  <div class="cheat-section"><h3>👥 MMD Quick Reference</h3>
+    <table class="cheat-table">
+      <tr><th>Rule</th><th>Correct</th><th>Trap</th></tr>
+      <tr><td>FAST unit staging</td><td class="val">Within verbal contact of ICP</td><td><span class="trap-tag">TRAP</span> Not eyesight</td></tr>
+      <tr><td>FAST officer arrival announcement</td><td class="val">Handie-talkie to IC</td><td></td></tr>
+      <tr><td>Understaffed FAST (4 FFs)</td><td class="val">Officer notifies IC</td><td></td></tr>
+      <tr><td>Response ticket — who brings</td><td class="val">FAST officer brings to ICP</td><td></td></tr>
+    </table>
+  </div>
+</div>
+
+<!-- TRAP PATTERNS -->
+<div id="traps" class="screen">
+  <div class="section-hd"><button class="back-btn" onclick="showScreen('dashboard')">← Back</button><h2>⚠️ DCAS Trap Patterns</h2></div>
+  <div class="trap-card"><h4>🔁 Trap 1 — Substituted Key Words</h4>
+    <p style="font-size:12px;color:var(--muted);margin-bottom:9px">Most common trap. Correct statement but one word is swapped.</p>
+    <table class="swap-table">
+      <tr><td style="color:var(--muted);width:90px">Manual says</td><td class="right">verbal contact</td><td style="color:var(--muted);width:90px">Trap uses</td><td class="wrong">eyesight</td></tr>
+      <tr><td style="color:var(--muted)">Manual says</td><td class="right">shall</td><td style="color:var(--muted)">Trap uses</td><td class="wrong">should / may</td></tr>
+      <tr><td style="color:var(--muted)">Manual says</td><td class="right">supply pumper</td><td style="color:var(--muted)">Trap uses</td><td class="wrong">gated inlet</td></tr>
+      <tr><td style="color:var(--muted)">Manual says</td><td class="right">2 floors below fire</td><td style="color:var(--muted)">Trap uses</td><td class="wrong">1 floor below</td></tr>
+      <tr><td style="color:var(--muted)">Manual says</td><td class="right">handie-talkie</td><td style="color:var(--muted)">Trap uses</td><td class="wrong">radio / intercom</td></tr>
+    </table>
+  </div>
+  <div class="trap-card"><h4>⚖️ Trap 2 — SHALL vs SHOULD vs MAY</h4>
+    <div style="font-size:12px;color:var(--text);line-height:1.9">
+      <span style="color:var(--red2);font-weight:600">SHALL</span> = mandatory, no discretion &nbsp;|&nbsp;
+      <span style="color:var(--gold2);font-weight:600">SHOULD</span> = recommended &nbsp;|&nbsp;
+      <span style="color:var(--green2);font-weight:600">MAY</span> = optional<br>
+      <span style="color:var(--muted)">Rule: When the manual uses SHALL, the correct answer always preserves that absolute language. Changing SHALL → SHOULD turns mandatory into optional = wrong answer.</span>
+    </div>
+  </div>
+  <div class="trap-card"><h4>👥 Trap 3 — Role Swaps</h4>
+    <table class="swap-table">
+      <tr><td style="color:var(--muted);width:110px">Correct role</td><td class="right">FAST Unit Officer</td><td style="color:var(--muted);width:90px">Swapped to</td><td class="wrong">IC / Safety Officer</td></tr>
+      <tr><td style="color:var(--muted)">Correct role</td><td class="right">Supply Pumper chauffeur</td><td style="color:var(--muted)">Swapped to</td><td class="wrong">TL chauffeur</td></tr>
+      <tr><td style="color:var(--muted)">Correct role</td><td class="right">2nd hoseline backs up 1st</td><td style="color:var(--muted)">Swapped to</td><td class="wrong">covers stair</td></tr>
+      <tr><td style="color:var(--muted)">Correct role</td><td class="right">Captain notifies BC</td><td style="color:var(--muted)">Swapped to</td><td class="wrong">dispatcher</td></tr>
+    </table>
+  </div>
+  <div class="trap-card"><h4>🔢 Trap 4 — Adjacent Numbers</h4>
+    <div style="font-size:12px;color:var(--text);line-height:1.9">
+      • Aerial max flow: <span style="color:var(--green2)">660 GPM</span> — surrounded by 400, 540, 750<br>
+      • Deckpipe 2½": <span style="color:var(--green2)">116 psi</span> — distracted by round 100<br>
+      • Bleach flush: <span style="color:var(--green2)">15 min</span> — 5, 10, 20 appear elsewhere<br>
+      • 2½" smooth bore: <span style="color:var(--green2)">40 psi</span> — distracted by 50 (1¾" NP)<br>
+      • High rise attack floor: <span style="color:var(--green2)">2 floors below</span> — trap uses 1 floor below
+    </div>
+  </div>
+  <div class="trap-card"><h4>❓ Trap 5 — Choose the INCORRECT Format</h4>
+    <div style="font-size:12px;color:var(--text);line-height:1.8">
+      3 options are correct. 1 has a subtle wrong assignment, wrong number, or wrong sequence.<br>
+      <span style="color:var(--gold2)">Strategy:</span> Read each option as a standalone true/false statement. Mark the false one. Slow down — your instinct finds the right-sounding answer, not the wrong one.
+    </div>
+  </div>
+  <div class="trap-card"><h4>🏆 Trap 6 — "Most Effective / Primary" Questions</h4>
+    <div style="font-size:12px;color:var(--text);line-height:1.8">
+      Multiple correct answers but only one is what the MANUAL designates as primary.<br>
+      Example: Disease prevention → <span style="color:var(--red2)">PPE (trap)</span> vs <span style="color:var(--green2)">Hand washing (correct manual language)</span><br>
+      <span style="color:var(--gold2)">Rule: Pick exact manual language, not the most comprehensive-sounding answer.</span>
+    </div>
+  </div>
+</div>
+
+<!-- PROGRESS -->
+<div id="progress" class="screen">
+  <div class="section-hd"><button class="back-btn" onclick="showScreen('dashboard')">← Back</button><h2>📈 Progress Tracker</h2></div>
+  <div id="progress-content"></div>
+</div>
+
+</div>
+<script>
+// ===================== QUESTION BANKS =====================
+
+const SB_QUESTIONS = [
+  {id:'sb1',cat:'CIRS',q:'The Medical Officer must be notified via FDOC for ALL injuries and biological exposures within:',opts:['12 hours','24 hours','48 hours','72 hours'],ans:1,trap:'48 hrs is the collision report deadline — not injury notification.',hack:'INJURY = 24 hrs. COLLISION = 48 hrs. Double for paper.',exp:'Medical Officer notified via FDOC for ALL injuries and biological exposures within 24 hours.',ref:'SB-1 §2.1'},
+  {id:'sb2',cat:'CIRS',q:'When a CIRS-1 report is NOT filed within the required timeframe, the incident is classified as:',opts:['A late report','An unreported injury','A delinquent report','A flagged incident'],ans:2,trap:'Delinquent — not "late." Exact manual language.',hack:'DELINQUENT = past the deadline. Use the exact word.',exp:'A CIRS-1 not filed within 48 hours becomes a Delinquent Report.',ref:'SB-1 §3.2'},
+  {id:'sb3',cat:'CIRS',q:'Which of the following exposures requires a CIRS-1 form?',opts:['Smoke inhalation only','All biological exposures','Blood-borne pathogen exposure only','Chemical exposures only'],ans:1,trap:'ALL biological exposures — not just blood-borne.',hack:'Bio = CIRS-1. Every time. No exceptions.',exp:'All biological exposures require a CIRS-1 — not just blood-borne pathogens.',ref:'SB-1 §2.3'},
+  {id:'sb4',cat:'Apparatus',q:'When an apparatus is involved in a collision while responding, who is responsible for initial notification?',opts:['The apparatus officer','The chauffeur','The dispatcher','The supervising officer on scene'],ans:0,trap:'Officer — not the chauffeur — bears notification responsibility.',hack:'OFFICER = accountable. Always.',exp:'The apparatus officer is responsible for initial notification following a collision.',ref:'SB-2 §4.1'},
+  {id:'sb5',cat:'Collision',q:'A collision report (MV-104) must be filed within how many hours?',opts:['12 hours','24 hours','48 hours','72 hours'],ans:2,trap:'48 hours — not 24. The 24-hour figure is for Medical Officer injury notification.',hack:'COLLISION = 48. INJURY NOTIFY = 24. Twice the time for paper.',exp:'Collision report must be filed within 48 hours per SB-2 §5.1.',ref:'SB-2 §5.1'},
+  {id:'sb6',cat:'CIRS',q:'The single most effective method of reducing disease transmission is:',opts:['Wearing disposable gloves','Using appropriate PPE at all times','Frequent adequate hand washing','Decontamination of all equipment'],ans:2,trap:'PPE sounds comprehensive but the MANUAL names hand washing as #1.',hack:'HAND WASHING = #1 per manual. PPE is required but not the single most effective.',exp:'The manual identifies frequent, adequate hand washing as the single most effective disease prevention method.',ref:'CFR Manual Ch.3'},
+  {id:'sb7',cat:'Apparatus',q:'When members are overexposed to bleach on skin or eyes, areas shall be flushed for at least:',opts:['5 minutes','10 minutes','20 minutes','15 minutes'],ans:3,trap:'15 minutes — 5 appears in foam ops, 10 and 20 are common distractors.',hack:'BLEACH = 15. B-15.',exp:'Bleach overexposure requires flushing with running water for at least 15 minutes.',ref:'SB-3 §6.1'},
+  {id:'sb8',cat:'CIRS',q:'A member who sustains a back injury while lifting equipment should report it:',opts:['Only if it required medical treatment','Within 24 hours via CIRS-1','Within 48 hours to the company officer','Immediately to BHS'],ans:1,trap:'ALL injuries — not just those requiring treatment — require CIRS-1 within 24 hrs.',hack:'ANY injury = CIRS-1 within 24 hours. Treatment irrelevant.',exp:'All injuries must be reported via CIRS-1 within 24 hours regardless of treatment.',ref:'SB-1 §2.1'},
+  {id:'sb9',cat:'Collision',q:'Following an apparatus collision, members should:',opts:['Call their union delegate immediately','Secure the scene, notify FDOC, and file MV-104','Document injuries only','Continue to original alarm if ordered'],ans:1,trap:'All three steps required: secure, notify, file.',hack:'Scene → FDOC → MV-104. In that order.',exp:'Members shall secure the scene, notify FDOC, and complete an MV-104.',ref:'SB-2 §4.3'},
+  {id:'sb10',cat:'Apparatus',q:'Which condition does NOT require a CIRS-2 report?',opts:['Member confined to quarters','Member on modified duty','Member returned to full duty immediately','Member requiring hospitalization'],ans:2,trap:'CIRS-2 is for status changes. Immediate return = no status change.',hack:'CIRS-2 = STATUS CHANGE. No change = no form.',exp:'CIRS-2 required for modified duty, quarters confinement, or hospitalization — not immediate return.',ref:'SB-1 §3.4'},
+];
+
+const TB_QUESTIONS = [
+  {id:'tb1',cat:'Standpipe',q:'At what building height does a standpipe system become required during construction?',opts:['50 feet','75 feet','100 feet','125 feet'],ans:1,trap:'75 feet — not 50.',hack:'75 ft = 5 stories. Three-quarters of 100.',exp:'Construction standpipe required at 75 feet.',ref:'AUC 268A §3.1'},
+  {id:'tb2',cat:'Standpipe',q:'Who is authorized to place an Out of Service (OOS) tag on a standpipe system?',opts:['FDNY officer on scene','Building owner','Licensed sprinkler contractor','FDNY cannot place OOS tags'],ans:2,trap:'Licensed contractor — not FDNY.',hack:'TAG = contractor. FDNY inspects; contractor tags.',exp:'Only a licensed sprinkler contractor may place an OOS tag.',ref:'AUC 268B §4.2'},
+  {id:'tb3',cat:'LPG',q:'The permit threshold for LPG storage is:',opts:['200 SCF / 25 lbs','400 SCF / 46 lbs','500 SCF / 60 lbs','100 SCF / 10 lbs'],ans:1,trap:'400 SCF / 46 lbs — both numbers must match.',hack:'400 / 46. Both start with 4.',exp:'LPG permit threshold is 400 standard cubic feet or 46 pounds.',ref:'AUC §LPG permit'},
+  {id:'tb4',cat:'LPG',q:'An LPG container above the permit threshold without a permit shall result in:',opts:['Verbal warning only','Written notice of violation','Immediate summons AND confiscation','Confiscation only'],ans:2,trap:'BOTH summons AND confiscation — not one or the other.',hack:'Above threshold = SUMMONS + CONFISCATION. Double action.',exp:'Above threshold without permit = immediate summons AND confiscation.',ref:'AUC §LPG enforcement'},
+  {id:'tb5',cat:'Electric',q:'The AMI remote power removal system can be used for which occupancy?',opts:['Commercial buildings','Residential buildings only','Life-safety equipment occupancies','All occupancy types'],ans:1,trap:'Residential ONLY. Cannot use for commercial or life-safety.',hack:'AMI = RESIDENTIAL only.',exp:'AMI remote power removal is for residential occupancies only.',ref:'AUC 182 §2.3'},
+  {id:'tb6',cat:'Electric',q:'The antenna height limit for cell site installations is:',opts:['4 feet','6 feet','8 feet','10 feet'],ans:1,trap:'6 feet — not 4 or 8.',hack:'Cell antenna = 6 ft.',exp:'Cell site antenna height limit is 6 feet per AUC 331.',ref:'AUC 331 §4.1'},
+  {id:'tb7',cat:'Crime',q:'At a crime scene with a hanging victim, the member shall:',opts:['Cut down immediately','Call EMS then secure','Do NOT cut down — secure and await authorities','Cut down only if signs of life present'],ans:2,trap:'Do NOT cut down regardless of apparent signs of life.',hack:'HANGING = DO NOT CUT. Preserve evidence.',exp:'Members shall NOT cut down a hanging victim — secure and await authorities.',ref:'AUC Crime Scene Add2'},
+  {id:'tb8',cat:'Crime',q:'Currency found at a fire scene shall be:',opts:['Turned over to the company officer','Placed in evidence bags by the officer','Vouchered by Fire Marshals','Secured by NYPD on scene'],ans:2,trap:'Fire Marshals handle currency vouchers — not NYPD.',hack:'MONEY at fire scene = FIRE MARSHAL vouchers it.',exp:'Currency found at a fire scene must be vouchered by Fire Marshals.',ref:'AUC Crime Scene Add2'},
+  {id:'tb9',cat:'Standpipe',q:'A White disc on a standpipe system indicates:',opts:['System is operational','System is out of service','System has been tested','System is under construction'],ans:1,trap:'White = Out of Service. Blue = tested.',hack:'WHITE = WATCH OUT (out of service).',exp:'A White disc indicates the standpipe system is Out of Service.',ref:'AUC 268B §5.1'},
+  {id:'tb10',cat:'Electric',q:'The Danger Zone tape color used by FDNY is:',opts:['Yellow with black lettering','Red with black lettering','Orange with white lettering','Blue with white lettering'],ans:1,trap:'Red with black lettering — not yellow.',hack:'FDNY DANGER ZONE = RED tape.',exp:'FDNY Danger Zone tape is red with black lettering, kept in all Battalion and Division vehicles.',ref:'AUC 360 §3.2'},
+];
+
+const FP_QUESTIONS = [
+  {id:'fp1',cat:'Brownstone',q:'At a Brownstone fire, the first hoseline is stretched to:',opts:['The floor above the fire','The floor of the fire','The top floor','The cellar regardless of fire location'],ans:1,trap:'Floor OF the fire — not the floor above.',hack:'1ST LINE = FIRE FLOOR. Direct attack.',exp:'First hoseline goes to the floor of the fire in a Brownstone.',ref:'FP Brownstone §3.1'},
+  {id:'fp2',cat:'Brownstone',q:'When the fire escape is the only secondary means of egress in a Brownstone, the ladder company officer shall:',opts:['Order the fire escape cleared of occupants first','Position a member at the fire escape to assist evacuation','Report the condition to the IC immediately','Wait for secondary hoseline before sending members'],ans:1,trap:'Position a member — not just report. Active coverage required.',hack:'FIRE ESCAPE = assign a member to it. Coverage is active.',exp:'Ladder officer shall position a member at the fire escape to assist occupant evacuation.',ref:'FP Brownstone §4.2'},
+  {id:'fp3',cat:'Rowframe',q:'At a top floor fire in a Rowframe, roof access is gained via:',opts:['Interior staircase only','Aerial ladder or adjoining building roof','Portable ladder from the street','Fire escape to roof'],ans:1,trap:'Aerial OR adjoining building — not interior stair (cut off by fire).',hack:'TOP FLOOR ROWFRAME = aerial or go next door.',exp:'Roof access at top floor Rowframe fires is via aerial ladder or adjoining building.',ref:'FP Rowframe §5.1'},
+  {id:'fp4',cat:'Rowframe',q:'In a Rowframe, the primary concern when fire extends to the cockloft is:',opts:['Vertical extension above the fire floor','Horizontal spread through the open cockloft','Collapse of the interior staircase','Extension through the cellar'],ans:1,trap:'HORIZONTAL spread — the cockloft is open across multiple buildings.',hack:'COCKLOFT = HORIZONTAL. Think row of buildings sharing the same attic.',exp:'Cockloft fires in Rowframes spread horizontally through the open shared cockloft space.',ref:'FP Rowframe §6.2'},
+  {id:'fp5',cat:'PrivateDwelling',q:'At a cellar fire in a Private Dwelling, the hoseline advance is made via:',opts:['Exterior entrance only','Interior cellar staircase with a line at the top for backup','Both interior stair and an exterior opening simultaneously','Aerial stream only'],ans:1,trap:'Interior stair is primary — but a charged line covers the top of the stairs.',hack:'CELLAR PD = advance inside; back up the stair.',exp:'Hoseline advances via interior cellar stair with a charged line covering the top of the staircase.',ref:'FP Private Dwelling §4.1'},
+  {id:'fp6',cat:'PrivateDwelling',q:'Which of the following is INCORRECT regarding the second hoseline at a cellar fire?',opts:['It shall back up the first line in the cellar','It shall be the same size as the first line or larger','The stairs shall normally be covered by the 2nd hoseline','It may be used to protect the interior stairs if needed'],ans:2,trap:'The 2nd line BACKS UP the 1st in the cellar — it does not "normally cover the stairs."',hack:'CHOOSE INCORRECT format. 2nd line = backup in cellar, not stair coverage.',exp:'The 2nd hoseline backs up the 1st line inside the cellar. Stair coverage is a separate assignment.',ref:'FP Private Dwelling §4.3'},
+  {id:'fp7',cat:'HighRise',q:'In a high rise building, the attack stair is located:',opts:['On the fire floor','One floor below the fire floor','Two floors below the fire floor','Three floors below the fire floor'],ans:2,trap:'TWO floors below — not one. This is a classic adjacent-number trap.',hack:'HIGH RISE = 2 BELOW. Remember: one is not enough.',exp:'In high rise operations, the attack stair is positioned 2 floors below the fire floor.',ref:'FP High Rise §3.2'},
+  {id:'fp8',cat:'HighRise',q:'In a high rise fire, the standpipe outlet used for the attack hoseline is located:',opts:['On the fire floor','One floor below the fire floor','Two floors below the fire floor','In the attack stair at the floor of fire'],ans:2,trap:'Two floors below — consistent with attack stair positioning.',hack:'STANDPIPE OUTLET = same as attack stair = 2 BELOW.',exp:'The standpipe outlet for the attack hoseline is on the floor 2 levels below the fire floor.',ref:'FP High Rise §3.4'},
+  {id:'fp9',cat:'Cellar',q:'At a cellar fire with heavy stock, when stock cannot be removed, the hoseline stream shall be:',opts:['Directed straight down into the stock','Deflected off the ceiling over the stock','Applied at floor level through the stock','Withdrawn and exterior streams used'],ans:1,trap:'Deflect OFF CEILING over the stock — not direct stream into it.',hack:'STOCK = DEFLECT off ceiling. Let the water rain down.',exp:'When stock cannot be removed, the stream is deflected off the ceiling to rain down over the burning stock.',ref:'FP Cellar §5.2'},
+  {id:'fp10',cat:'Cellar',q:'The charged hoseline at the top of the cellar stairs at a cellar fire is assigned to:',opts:['The second hoseline crew','A separate charged line — not the 2nd line','The ladder company','The officer'],ans:1,trap:'This is a SEPARATE charged line — NOT the 2nd hoseline. The 2nd line backs up inside the cellar.',hack:'STAIR LINE ≠ 2ND LINE. They are different assignments.',exp:'A separate charged line covers the interior cellar stairs — it is not the same as the 2nd hoseline.',ref:'FP Cellar §4.4'},
+  {id:'fp11',cat:'Brownstone',q:'When a Brownstone fire involves the top floor AND the cockloft, the first ladder company priority is:',opts:['Ventilate the roof','Check for fire extension to adjacent buildings','Search the top floor for victims','Assist with hoseline stretch'],ans:0,trap:'Roof ventilation is the priority — cockloft fires need to be vented first.',hack:'TOP FLOOR + COCKLOFT = ROOF VENT first.',exp:'When fire involves the top floor and cockloft, the first ladder company priority is roof ventilation.',ref:'FP Brownstone §6.1'},
+  {id:'fp12',cat:'HighRise',q:'In a high rise, the elevator used for fire operations is stopped at:',opts:['The fire floor','One floor below the fire floor','Two floors below the fire floor','The floor designated by the IC'],ans:2,trap:'Two floors below — same principle as the attack stair.',hack:'HIGH RISE ELEVATOR = 2 BELOW. Consistent rule.',exp:'The elevator is stopped 2 floors below the fire floor in high rise operations.',ref:'FP High Rise §4.1'},
+  {id:'fp13',cat:'Rowframe',q:'In a Rowframe, members searching the floor above the fire should:',opts:['Proceed without a hoseline if not yet involved','Wait for a hoseline to be established on the floor above','Search only after the fire floor is under control','Defer to the IC for authorization'],ans:1,trap:'A hoseline SHALL be established on the floor above before search — never search without it.',hack:'FLOOR ABOVE = hoseline first, THEN search.',exp:'Members shall not search the floor above a Rowframe fire without a hoseline established on that floor.',ref:'FP Rowframe §4.3'},
+  {id:'fp14',cat:'PrivateDwelling',q:'When a private dwelling fire is on the second floor, the first hoseline is stretched to:',opts:['The first floor to prevent spread','The second floor — the fire floor','The top floor','The exterior for a transitional attack'],ans:1,trap:'Second floor — the fire floor. Direct attack.',hack:'1ST LINE = FIRE FLOOR always.',exp:'The first hoseline is stretched directly to the fire floor — the second floor.',ref:'FP Private Dwelling §3.1'},
+  {id:'fp15',cat:'Cellar',q:'At a large area cellar fire, two lines advancing in unison is required when:',opts:['The officer requests it','Heavy fire or large area is involved','Stock is present in the cellar','The IC orders it specifically'],ans:1,trap:'Heavy fire OR large area — either condition requires two lines in unison.',hack:'LARGE AREA or HEAVY FIRE = two lines together.',exp:'Two hoselines advancing in unison are required when heavy fire or a large area is involved.',ref:'FP Cellar §4.1'},
+  {id:'fp16',cat:'HighRise',q:'Who is responsible for activating the building\x27s Class E fire alarm system in a high rise?',opts:['The first arriving engine officer','The building fire safety director','The IC after size-up','The ladder company officer'],ans:1,trap:'Building fire safety director activates Class E — not the FDNY officer.',hack:'CLASS E = BUILDING staff activates. FDNY directs.',exp:'The building\x27s fire safety director is responsible for activating the Class E fire alarm system.',ref:'FP High Rise §5.3'},
+  {id:'fp17',cat:'Brownstone',q:'At a Brownstone, the ladder company\x27s primary search area on arrival is:',opts:['The floor above the fire','The fire floor','The top floor','All floors above the fire'],ans:0,trap:'Floor ABOVE the fire — occupants fleeing the fire go up.',hack:'LADDER SEARCH = floor above. Fire goes up, people get trapped above.',exp:'The ladder company\x27s primary search in a Brownstone is the floor above the fire floor.',ref:'FP Brownstone §5.1'},
+  {id:'fp18',cat:'Rowframe',q:'The most dangerous structural hazard unique to Rowframe buildings is:',opts:['Lightweight steel connections','Open cockloft shared across buildings','Balloon frame construction','Unprotected steel columns'],ans:1,trap:'Open shared cockloft — unique to Rowframe. Balloon frame is in private dwellings.',hack:'ROWFRAME DANGER = COCKLOFT. Open horizontal spread.',exp:'The open shared cockloft is the primary structural hazard unique to Rowframe buildings.',ref:'FP Rowframe §2.1'},
+  {id:'fp19',cat:'PrivateDwelling',q:'At a private dwelling with a detached garage fire, the first priority of the engine company is:',opts:['Extinguish the garage fire','Protect the exposure (main dwelling)','Wait for additional units','Notify utility companies'],ans:1,trap:'Protect the exposure first — the dwelling is the life-safety priority.',hack:'GARAGE FIRE = PROTECT THE HOUSE first.',exp:'First priority is protecting the main dwelling exposure from the detached garage fire.',ref:'FP Private Dwelling §7.1'},
+  {id:'fp20',cat:'Cellar',q:'At a cellar fire, the officer on the first hoseline must monitor for:',opts:['Structural collapse above','Fire extending to the rear','Water supply pressure','All of the above'],ans:1,trap:'Rear extension — the manual specifically identifies this as the officer\x27s watch responsibility.',hack:'CELLAR OFFICER = watch the REAR for extending fire.',exp:'The officer on the first line must monitor the rear for fire extending out of the cellar.',ref:'FP Cellar §4.5'},
+];
+
+const MMD_QUESTIONS = [
+  {id:'mmd1',cat:'FAST',q:'The FAST Unit shall stage near the ICP within:',opts:['Visual contact of the ICP','Verbal contact of the ICP','50 feet of the ICP','Radio contact of the IC'],ans:1,trap:'VERBAL contact — not visual / eyesight. Classic word substitution trap.',hack:'FAST = VERBAL. Not eyes — ears.',exp:'FAST Unit stages near the ICP within verbal contact, at a position for ready deployment.',ref:'MMID §4.1'},
+  {id:'mmd2',cat:'FAST',q:'The FAST Unit officer shall announce their arrival by:',opts:['Reporting directly to the IC in person','Announcing via handie-talkie and reporting to ICP','Contacting the dispatcher','Waiting at staging until contacted'],ans:1,trap:'Handie-talkie AND report to ICP — both steps required.',hack:'ARRIVE = H-T announcement THEN report to ICP.',exp:'FAST officer announces arrival over handie-talkie and reports to the ICP.',ref:'MMID §4.1'},
+  {id:'mmd3',cat:'FAST',q:'A ladder company with 4 firefighters (no officer) can be designated as the FAST Unit if:',opts:['Never — a FAST Unit requires an officer','Yes — and the senior FF notifies the IC','Yes — and the officer informs the IC of understaffing','Only with BC approval'],ans:2,trap:'Yes it can — but the OFFICER must inform the IC of understaffing.',hack:'4 FFs = allowed, but OFFICER tells IC. Always notify.',exp:'A ladder company with 4 FFs can be FAST — the officer must inform the IC of the understaffing.',ref:'MMID §2.2'},
+  {id:'mmd4',cat:'FAST',q:'The FAST officer shall bring which document to the ICP upon arrival?',opts:['The building pre-fire plan','An up-to-date response ticket including CIDS info','The incident action plan','Their personnel roster'],ans:1,trap:'Response ticket with CIDS — not a pre-fire plan.',hack:'FAST OFFICER = response ticket + CIDS to ICP.',exp:'FAST officer brings an up-to-date response ticket including any available CIDS information.',ref:'MMID §4.5'},
+  {id:'mmd5',cat:'FAST',q:'Which of the following is INCORRECT regarding the FAST Unit?',opts:['A ladder company with 4 FFs can be designated FAST','The FAST officer announces arrival via handie-talkie','The FAST Unit stages within eyesight of the ICP','The FAST officer reports to the ICP'],ans:2,trap:'CHOOSE INCORRECT. Eyesight is wrong — it should be VERBAL contact.',hack:'EYESIGHT = wrong word. VERBAL = correct.',exp:'The FAST Unit stages within VERBAL contact — not eyesight — of the ICP.',ref:'MMID §4.1'},
+  {id:'mmd6',cat:'FAST',q:'The FAST Unit is activated when:',opts:['Any member reports feeling ill','A MAYDAY is transmitted or a member is reported missing/trapped','The IC determines risk has increased','After 30 minutes of interior operations'],ans:1,trap:'MAYDAY OR member missing/trapped — both trigger activation.',hack:'FAST ACTIVATES = MAYDAY or missing/trapped member.',exp:'FAST Unit activates upon MAYDAY transmission or when a member is reported missing or trapped.',ref:'MMID §5.1'},
+  {id:'mmd7',cat:'FAST',q:'At a cellar fire, when can the FAST Unit be reassigned by the IC?',opts:['Never — FAST must remain until all-clear','After the second hoseline is in operation and conditions permit','After 45 minutes of operation','Only with BC authorization'],ans:1,trap:'After the 2nd hoseline is operating AND conditions permit — both conditions.',hack:'CELLAR FAST RELEASE = 2nd line operating + conditions OK.',exp:'The IC may reassign the FAST Unit at a cellar fire after the second hoseline is in operation and conditions permit.',ref:'MMID §5.3'},
+  {id:'mmd8',cat:'FAST',q:'The FAST Unit officer shall NOT leave the ICP area unless:',opts:['Directed by the dispatcher','Authorized by the IC','A MAYDAY is transmitted','Another unit takes the FAST assignment'],ans:1,trap:'Authorized by the IC — not dispatcher.',hack:'FAST OFFICER STAYS unless IC says go.',exp:'The FAST officer shall not leave the ICP area unless authorized by the IC.',ref:'MMID §4.3'},
+  {id:'mmd9',cat:'FAST',q:'When the FAST Unit is activated, their first action is to:',opts:['Enter the building immediately','Report their status to the dispatcher','Report to the IC for assignment and last known location','Set up a RIT pack outside'],ans:2,trap:'Report to IC for assignment and last known location — not enter immediately.',hack:'FAST ACTIVATES = IC first, get location, THEN enter.',exp:'Upon activation, FAST Unit reports to the IC for assignment and the member\x27s last known location.',ref:'MMID §5.2'},
+  {id:'mmd10',cat:'FAST',q:'Which of the following is a correct statement regarding FAST Unit staffing?',opts:['FAST must always have an officer and 3 FFs minimum','A 4-person all-FF company may serve as FAST if IC is notified','FAST requires 5 members at all times','FAST can only be a ladder company'],ans:1,trap:'4 FFs without officer CAN serve — but IC must be notified.',hack:'4 FFs = OK + tell the IC.',exp:'A 4-person all-FF company may serve as FAST provided the IC is informed of the understaffing.',ref:'MMID §2.2'},
+  {id:'mmd11',cat:'FAST',q:'The primary tool the FAST Unit should have ready upon activation is:',opts:['A spare SCBA','A thermal imaging camera','A RIT (Rapid Intervention Team) pack','A halligan and axe'],ans:2,trap:'RIT pack — the FAST Unit specifically maintains a RIT pack for rescue operations.',hack:'FAST = RIT PACK. Rapid Intervention = rapid tools.',exp:'The FAST Unit maintains a RIT pack ready for immediate deployment upon activation.',ref:'MMID §3.1'},
+  {id:'mmd12',cat:'FAST',q:'The FAST Unit at a high rise fire stages at:',opts:['The lobby','Two floors below the fire floor','The fire floor staging area','The IC\x27s direction — no fixed location'],ans:1,trap:'Two floors below — consistent with high rise attack principles.',hack:'FAST IN HIGH RISE = 2 BELOW. Same rule as attack stair.',exp:'FAST Unit at a high rise fire stages two floors below the fire floor.',ref:'MMID §6.1'},
+  {id:'mmd13',cat:'FAST',q:'When a MAYDAY is transmitted, all units shall:',opts:['Immediately withdraw from the building','Maintain radio silence except for MAYDAY traffic and emergency operations','Continue normal operations','Wait for IC direction before any action'],ans:1,trap:'Radio silence for all NON-essential traffic — operations continue, but channel is cleared.',hack:'MAYDAY = CLEAR THE AIR. Essential traffic only.',exp:'All units shall maintain radio silence except for MAYDAY traffic and essential emergency operations.',ref:'MMID §7.1'},
+  {id:'mmd14',cat:'FAST',q:'Which of the following is INCORRECT regarding a MAYDAY transmission?',opts:['The member shall give their unit designation','The member shall give their location','The member shall give the nature of emergency','The member shall wait for acknowledgment before transmitting again'],ans:3,trap:'Do NOT wait — transmit repeatedly until acknowledged. Waiting can cost a life.',hack:'MAYDAY = KEEP TRANSMITTING until someone answers.',exp:'A member transmitting a MAYDAY shall continue transmitting — do not wait for acknowledgment before repeating.',ref:'MMID §7.2'},
+  {id:'mmd15',cat:'FAST',q:'The IC\x27s primary responsibility upon receiving a MAYDAY is:',opts:['Personally enter the building to assist','Declare a second alarm immediately','Designate a sector for rescue and activate the FAST Unit','Notify the dispatcher and await further updates'],ans:2,trap:'Designate rescue sector AND activate FAST — both. Not personal entry.',hack:'IC on MAYDAY = DESIGNATE SECTOR + ACTIVATE FAST.',exp:'Upon MAYDAY, the IC designates a rescue sector and activates the FAST Unit.',ref:'MMID §7.3'},
+];
+
+const REGS_QUESTIONS = [
+  {id:'reg1',cat:'Conduct',q:'A member who witnesses another member violating department regulations shall:',opts:['Report it anonymously if possible','Report it to their supervisor immediately','Address the member directly first','Document it and report at the next tour'],ans:1,trap:'Immediately to supervisor — not anonymously, not later.',hack:'WITNESS VIOLATION = REPORT TO SUPERVISOR immediately.',exp:'A member who witnesses a regulation violation shall report it to their supervisor immediately.',ref:'Regs §4.1'},
+  {id:'reg2',cat:'Discipline',q:'The commanding officer who prefers charges against a member SHALL serve the charges within:',opts:['24 hours','48 hours','72 hours','5 business days'],ans:2,trap:'72 hours — not 24 or 48. DCAS tests this specific window.',hack:'CHARGES SERVED = 72 hours. Three days.',exp:'Charges preferred against a member shall be served within 72 hours.',ref:'Regs §8.2'},
+  {id:'reg3',cat:'Reporting',q:'A captain shall notify the battalion chief of any condition that may affect the safety of members:',opts:['Within 24 hours','At the next scheduled meeting','Immediately','Before the end of the tour'],ans:2,trap:'IMMEDIATELY — not at next meeting, not end of tour.',hack:'SAFETY CONDITION = IMMEDIATE notification. No delay.',exp:'Any condition affecting member safety shall be reported to the battalion chief immediately.',ref:'Regs §5.3'},
+  {id:'reg4',cat:'Discipline',q:'When a member is placed on the Chronic Sick List, the company officer shall:',opts:['Notify the member in writing','Notify BHS and the battalion chief','Place the notification in the member\x27s personnel file','Wait for BHS to initiate contact'],ans:1,trap:'Notify BHS AND battalion chief — both required.',hack:'CHRONIC SICK = BHS + BC. Two notifications.',exp:'When a member is placed on the Chronic Sick List, the company officer shall notify BHS and the battalion chief.',ref:'Regs §12.4'},
+  {id:'reg5',cat:'Conduct',q:'A member shall NOT engage in any outside employment that:',opts:['Requires more than 20 hours per week','Conflicts with department duties or creates a conflict of interest','Is in the construction industry','Requires a separate license'],ans:1,trap:'Conflicts with duties OR creates conflict of interest — the standard is conflict, not hours or industry.',hack:'OUTSIDE JOB = OK unless it CONFLICTS with FDNY duties.',exp:'Outside employment is prohibited only when it conflicts with department duties or creates a conflict of interest.',ref:'Regs §6.1'},
+  {id:'reg6',cat:'Reporting',q:'A member who is injured off-duty shall notify their company officer within:',opts:['Immediately upon injury','24 hours','Before the start of next scheduled tour','48 hours'],ans:2,trap:'Before start of next scheduled tour — not necessarily 24 hrs.',hack:'OFF-DUTY INJURY = notify before next tour starts.',exp:'A member injured off-duty shall notify their company officer before the start of their next scheduled tour.',ref:'Regs §11.1'},
+  {id:'reg7',cat:'Discipline',q:'The maximum number of days of annual leave that may be carried over into the next calendar year is:',opts:['10 days','15 days','20 days','30 days'],ans:1,trap:'15 days — not 10 or 20.',hack:'CARRY OVER = 15. Fifteen days forward.',exp:'A maximum of 15 days of annual leave may be carried over into the next calendar year.',ref:'Regs §14.2'},
+  {id:'reg8',cat:'Conduct',q:'Which of the following is a correct statement regarding a member\x27s duty to obey orders?',opts:['A member shall obey all lawful orders immediately and without argument','A member may delay compliance if they believe the order is unsafe','A member shall comply then file a grievance if they disagree','Both A and C are correct'],ans:3,trap:'Both A and C — comply immediately AND the remedy for disagreement is a grievance afterward.',hack:'OBEY + COMPLY. Disagree? GRIEVE later. Never argue in the field.',exp:'Members shall obey lawful orders immediately; if they disagree, the remedy is a formal grievance — not argument.',ref:'Regs §3.1'},
+  {id:'reg9',cat:'Reporting',q:'A company officer who observes a potential fire hazard in the district shall:',opts:['Immediately correct it if possible','Submit a written report to the battalion chief','Notify the building owner only','Log it and report at the monthly inspection'],ans:1,trap:'Written report to battalion chief — not just correct it or notify owner.',hack:'FIRE HAZARD IN DISTRICT = written report to BC.',exp:'A company officer shall submit a written report to the battalion chief upon observing a fire hazard in the district.',ref:'Regs §7.2'},
+  {id:'reg10',cat:'Discipline',q:'A member who refuses to submit to a drug test when ordered shall be subject to:',opts:['A written reprimand','Suspension pending termination proceedings','The same penalty as a positive test result','Referral to BHS'],ans:2,trap:'Same penalty as a positive test — refusal = positive.',hack:'REFUSE DRUG TEST = SAME AS POSITIVE. No escape through refusal.',exp:'Refusal to submit to an ordered drug test is treated the same as a positive test result.',ref:'Regs §9.3'},
+  {id:'reg11',cat:'Conduct',q:'A member SHALL report for duty in a condition fit for duty. A member who reports for duty under the influence of alcohol shall be:',opts:['Sent home and counseled','Immediately relieved and charges preferred','Referred to BHS only','Given a warning for first offense'],ans:1,trap:'Immediately relieved AND charges preferred — no counseling option for on-duty intoxication.',hack:'ON-DUTY DRUNK = RELIEVED + CHARGES. No warnings.',exp:'A member who reports for duty under the influence shall be immediately relieved and charges shall be preferred.',ref:'Regs §10.1'},
+  {id:'reg12',cat:'Reporting',q:'The Monthly Company Journal shall be submitted to the battalion chief no later than:',opts:['The last day of the month','The 5th of the following month','The 1st of the following month','Within 72 hours of the end of the month'],ans:1,trap:'5th of the following month — not the 1st or last day of the month.',hack:'JOURNAL = 5th of NEXT MONTH. Five days grace.',exp:'The Monthly Company Journal shall be submitted to the battalion chief no later than the 5th of the following month.',ref:'Regs §15.1'},
+  {id:'reg13',cat:'Discipline',q:'A member who believes a supervisor\x27s order is unlawful should:',opts:['Refuse the order and document it','Comply, then report to the next level of command','Seek union representation before complying','Contact the Inspector General immediately'],ans:1,trap:'COMPLY then report up the chain — not refuse first.',hack:'UNLAWFUL ORDER suspected = COMPLY + REPORT UP. Never refuse in field.',exp:'A member who believes an order is unlawful shall comply and then report the matter to the next level of command.',ref:'Regs §3.2'},
+  {id:'reg14',cat:'Conduct',q:'Members are prohibited from making public statements on behalf of the department without authorization from:',opts:['Their battalion chief','The Fire Commissioner or designated spokesperson','Their union representative','The Chief of Department'],ans:1,trap:'Fire Commissioner or designated spokesperson — not BC or union.',hack:'PUBLIC STATEMENTS = Fire Commissioner authorizes.',exp:'Members are prohibited from making unauthorized public statements — only the Fire Commissioner or designated spokesperson may authorize.',ref:'Regs §6.3'},
+  {id:'reg15',cat:'Reporting',q:'A member who is arrested off-duty shall notify their commanding officer:',opts:['Within 24 hours','Before arraignment','Immediately','Before the start of next tour'],ans:2,trap:'IMMEDIATELY — not next tour, not 24 hrs.',hack:'ARRESTED = IMMEDIATELY tell the CO. No delay.',exp:'A member who is arrested off-duty shall notify their commanding officer immediately.',ref:'Regs §11.3'},
+];
+
+const LADDER_QUESTIONS = [
+  {id:'lad1',cat:'Aerial',q:'The maximum flow rate for an aerial ladder pipe is:',opts:['400 GPM','540 GPM','660 GPM','750 GPM'],ans:2,trap:'660 — not a round number but it is the spec.',hack:'660 = 6 letters in LADDER × 110.',exp:'Aerial ladder pipe maximum flow is 660 GPM per Ladders 2, Addendum 1, §9.4.',ref:'Ladders 2 Add.1 §9.4'},
+  {id:'lad2',cat:'TL',q:'When a TL is operating with a monitor, flow is controlled at:',opts:['The gated inlet on the TL','The TL chauffeur position','The supply pumper','The IC\x27s discretion'],ans:2,trap:'Supply pumper — not the TL gated inlet.',hack:'CONTROL = SUPPLY pumper. Not the receiving end.',exp:'TL monitor flow is controlled at the supply pumper.',ref:'Ladders Operations Manual'},
+  {id:'lad3',cat:'Relay',q:'The operating pumper in a relay operation receives water at approximately:',opts:['50–80 psi','75–95 psi','95–155 psi','105–185 psi'],ans:2,trap:'95–155 psi — others miss the +55 boost logic.',hack:'Hydrant (40-100) + 55 boost = 95–155.',exp:'Relay operating pumper receives 95–155 psi.',ref:'Engine Ops Ch.2 Add.1 §4.2.1'},
+  {id:'lad4',cat:'Aerial',q:'The Satellite apparatus has a pumping capability of:',opts:['500 GPM','1,000 GPM','2,000 GPM','None — hosewagon only'],ans:3,trap:'No pumping capability.',hack:'SATELLITE = no pump. Hosewagon only.',exp:'The Satellite apparatus has NO pumping capability.',ref:'Apparatus Manual'},
+  {id:'lad5',cat:'Aerial',q:'When connecting to a Satellite apparatus, the FIRST inlet to use is the:',opts:['Gated inlet','Unchecked 4½" inlet','Siamese inlet','Supply inlet'],ans:1,trap:'Unchecked 4½" inlet FIRST — allows adding gated inlets later.',hack:'UNCHECKED first = future flexibility.',exp:'Always connect to the unchecked 4½" inlet first.',ref:'Apparatus Manual §Satellite'},
+];
+
+const ENGINE_QUESTIONS = [
+  {id:'eng1',cat:'Nozzle',q:'The nozzle pressure for a 2½" smooth bore nozzle is:',opts:['50 psi','40 psi','60 psi','80 psi'],ans:1,trap:'40 psi — not 50. The 1¾" uses 50. Classic swap.',hack:'2½" = LOWER pressure (40). Bigger hose, lower NP.',exp:'2½" smooth bore NP is 40 psi, producing 235 GPM.',ref:'Engine Ops Ch.3'},
+  {id:'eng2',cat:'Nozzle',q:'The nozzle pressure and GPM for a 1¾" fog nozzle is:',opts:['50 psi / 180 GPM','75 psi / 150 GPM','100 psi / 200 GPM','100 psi / 180 GPM'],ans:2,trap:'100 psi / 200 GPM — candidates confuse with smooth bore.',hack:'FOG = DOUBLE pressure (100 vs 50) and MORE GPM (200 vs 180).',exp:'1¾" fog operates at 100 psi, delivers 200 GPM.',ref:'Engine Ops Ch.3'},
+  {id:'eng3',cat:'Apparatus',q:'The Deckpipe 2½" tip operates at what nozzle pressure?',opts:['100 psi','116 psi','125 psi','80 psi'],ans:1,trap:'116 psi — round number (100) is the trap.',hack:'DECKPIPE 2½" = 116. Odd number. Exact spec.',exp:'Deckpipe 2½" tip operates at 116 psi delivering 2,000 GPM.',ref:'Engine Ops Ch.9'},
+  {id:'eng4',cat:'Apparatus',q:'The TL Akron Turbomaster fog tip delivers how many GPM compared to the 2" solid stream tip?',opts:['Same — 1,200 GPM','50 GPM more — 1,250 GPM','100 GPM more — 1,300 GPM','200 GPM less — 1,000 GPM'],ans:1,trap:'1,250 GPM — 50 more than 2" tip (1,200).',hack:'TURBOMASTER = +50 GPM. 1,200 + 50 = 1,250.',exp:'TL Akron Turbomaster delivers 1,250 GPM vs 1,200 for the 2" tip.',ref:'Apparatus Manual §TL'},
+  {id:'eng5',cat:'Apparatus',q:'The Blitzfire appliance can only be supplied with:',opts:['3½" hose','2½" hose ONLY','1¾" or 2½" hose','Any available hose size'],ans:1,trap:'2½" ONLY. Every other appliance takes 3½".',hack:'BLITZ = 2½" only. The exception. Know it.',exp:'Blitzfire supplied by 2½" hose only, max 175 psi.',ref:'Apparatus Manual §Blitzfire'},
+  {id:'eng6',cat:'Apparatus',q:'The Superpumper\x27s maximum drafting capacity is:',opts:['3,500 GPM','4,200 GPM','5,250 GPM','8,000 GPM'],ans:2,trap:'5,250 GPM drafting — 12,000 is positive source.',hack:'DRAFT = 5,250. POSITIVE = 12,000.',exp:'Superpumper max drafting capacity is 5,250 GPM; positive source is 12,000 GPM.',ref:'Apparatus Manual §Superpumper'},
+];
+
+// ===================== STATE =====================
+const POOLS = { sb: SB_QUESTIONS, tb: TB_QUESTIONS, fp: FP_QUESTIONS, mmd: MMD_QUESTIONS, regs: REGS_QUESTIONS, ladders: LADDER_QUESTIONS, engine: ENGINE_QUESTIONS };
+let progress = JSON.parse(localStorage.getItem('fdny_progress_v2') || '{"sessions":[],"by_id":{}}');
+let activeQuiz = null;
+
+function saveProgress() { localStorage.setItem('fdny_progress_v2', JSON.stringify(progress)); updateDashStats(); }
+
+function updateDashStats() {
+  let total = 0, correct = 0;
+  Object.values(progress.by_id).forEach(v => { total += v.total; correct += v.correct; });
+  document.getElementById('ds-total').textContent = total;
+  document.getElementById('ds-correct').textContent = correct;
+  document.getElementById('ds-pct').textContent = total ? Math.round(correct/total*100)+'%' : '--%';
+  document.getElementById('ds-sessions').textContent = progress.sessions.length;
+}
+
+// ===================== NAV =====================
+function showScreen(id) {
+  document.querySelectorAll('.screen').forEach(s => s.classList.remove('active'));
+  document.querySelectorAll('.nav-btn').forEach(b => b.classList.remove('active'));
+  document.getElementById(id).classList.add('active');
+  const map = {dashboard:0,'sb-quiz':1,'tb-quiz':2,'fp-quiz':3,'mmd-quiz':4,'regs-quiz':5,'ladders-quiz':6,'engine-quiz':7,cheatsheet:8,traps:9,progress:10};
+  const idx = map[id];
+  if(idx!==undefined) document.querySelectorAll('.nav-btn')[idx].classList.add('active');
+  if(id==='sb-quiz' && !document.getElementById('sb-quiz-area').innerHTML) startQuiz('sb','all');
+  if(id==='tb-quiz' && !document.getElementById('tb-quiz-area').innerHTML) startQuiz('tb','all');
+  if(id==='fp-quiz' && !document.getElementById('fp-quiz-area').innerHTML) startQuiz('fp','all');
+  if(id==='mmd-quiz' && !document.getElementById('mmd-quiz-area').innerHTML) initSimpleQuiz('mmd-quiz-area', MMD_QUESTIONS);
+  if(id==='regs-quiz' && !document.getElementById('regs-quiz-area').innerHTML) startQuiz('regs','all');
+  if(id==='ladders-quiz' && !document.getElementById('ladders-quiz-area').innerHTML) initSimpleQuiz('ladders-quiz-area', LADDER_QUESTIONS);
+  if(id==='engine-quiz' && !document.getElementById('engine-quiz-area').innerHTML) initSimpleQuiz('engine-quiz-area', ENGINE_QUESTIONS);
+  if(id==='progress') renderProgress();
+}
+
+// ===================== QUIZ ENGINE =====================
+function startQuiz(bank, filter, btn) {
+  if(btn) { btn.closest('.filter-row').querySelectorAll('.filter-btn').forEach(b => b.classList.remove('active')); btn.classList.add('active'); }
+  let qs = POOLS[bank].filter(q => filter==='all' || q.cat===filter);
+  qs = shuffle([...qs]);
+  const areaId = bank+'-quiz-area';
+  activeQuiz = {bank, areaId, questions:qs, idx:0, score:0, missed:[]};
+  renderQuestion(areaId);
+}
+
+function initSimpleQuiz(areaId, questions) {
+  const qs = shuffle([...questions]);
+  activeQuiz = {bank:areaId, areaId, questions:qs, idx:0, score:0, missed:[]};
+  renderQuestion(areaId);
+}
+
+function renderQuestion(areaId) {
+  const q = activeQuiz.questions[activeQuiz.idx];
+  const total = activeQuiz.questions.length;
+  const pct = (activeQuiz.idx/total*100).toFixed(0);
+  const history = progress.by_id[q.id] || {total:0,correct:0};
+  const histPct = history.total ? Math.round(history.correct/history.total*100) : null;
+  let histBadge = '';
+  if(history.total>0){
+    const c = histPct>=70?'var(--green2)':histPct>=40?'var(--gold2)':'var(--red2)';
+    histBadge = `<span style="font-size:10px;color:${c};font-family:'DM Mono',monospace">History: ${histPct}% (${history.correct}/${history.total})</span>`;
+  }
+  document.getElementById(areaId).innerHTML = `
+    <div class="q-header"><span style="font-size:11px;color:var(--muted);font-family:'DM Mono',monospace">Q${activeQuiz.idx+1}/${total}</span><span style="font-size:11px;color:var(--muted)">${activeQuiz.score} correct</span></div>
+    <div class="q-progress-bar"><div class="q-progress-fill" style="width:${pct}%"></div></div>
+    <div class="q-meta-row"><span class="pill pill-gold">${q.cat}</span><span class="q-num">${q.ref}</span>${histBadge}</div>
+    ${q.trap?`<div class="trap-banner">⚠️ <span>Trap alert: ${q.trap}</span></div>`:''}
+    <div class="q-text">${q.q}</div>
+    <div id="opts-${q.id}">${q.opts.map((o,i)=>`<button class="opt" onclick="selectOpt('${q.id}',${i},'${areaId}')">${String.fromCharCode(65+i)}. ${o}</button>`).join('')}</div>
+    <div class="feedback" id="fb-${q.id}"><div id="fb-v-${q.id}"></div><div class="fb-exp">${q.exp}</div>${q.hack?`<div class="fb-hack">💡 ${q.hack}</div>`:''}<div class="fb-ref">${q.ref}</div></div>
+    <button class="next-btn" id="next-${q.id}" onclick="nextQ('${areaId}')">${activeQuiz.idx<total-1?'Next Question →':'See Results →'}</button>`;
+}
+
+function selectOpt(qid, chosen, areaId) {
+  const q = activeQuiz.questions[activeQuiz.idx];
+  const opts = document.querySelectorAll(`#opts-${qid} .opt`);
+  opts.forEach(o=>o.disabled=true);
+  const correct = chosen===q.ans;
+  opts[chosen].classList.add(correct?'correct':'wrong');
+  if(!correct) opts[q.ans].classList.add('reveal');
+  document.getElementById(`fb-v-${qid}`).innerHTML = correct
+    ? `<div class="fb-correct">✓ Correct!</div>`
+    : `<div class="fb-wrong">✗ Incorrect — correct answer: ${String.fromCharCode(65+q.ans)}. ${q.opts[q.ans]}</div>`;
+  document.getElementById(`fb-${qid}`).classList.add('show');
+  document.getElementById(`next-${qid}`).classList.add('show');
+  if(correct) activeQuiz.score++;
+  else activeQuiz.missed.push(q);
+  if(!progress.by_id[q.id]) progress.by_id[q.id]={total:0,correct:0};
+  progress.by_id[q.id].total++;
+  if(correct) progress.by_id[q.id].correct++;
+  saveProgress();
+}
+
+function nextQ(areaId) {
+  activeQuiz.idx++;
+  if(activeQuiz.idx>=activeQuiz.questions.length) showResults(areaId);
+  else renderQuestion(areaId);
+}
+
+function showResults(areaId) {
+  const {score, questions, missed} = activeQuiz;
+  const total = questions.length;
+  const pct = Math.round(score/total*100);
+  const color = pct>=80?'var(--green2)':pct>=60?'var(--gold2)':'var(--red2)';
+  const savedMissed = [...missed];
+  progress.sessions.push({date:new Date().toISOString(),score,total,pct,bank:areaId});
+  saveProgress();
+  const missedHtml = savedMissed.length ? `<div style="text-align:left;margin:16px 0"><div style="font-size:11px;color:var(--muted);margin-bottom:9px;text-transform:uppercase;letter-spacing:0.5px">Missed Questions</div>${savedMissed.map(q=>`<div class="missed-item"><div class="mi-q">${q.q}</div><div class="mi-a">✓ ${q.opts[q.ans]}</div>${q.hack?`<div class="mi-hack">💡 ${q.hack}</div>`:''}</div>`).join('')}</div>` : '<div style="color:var(--green2);font-size:15px;font-weight:600;margin:14px 0">Perfect score! 🎯</div>';
+  document.getElementById(areaId).innerHTML = `<div class="results"><div class="score-big" style="color:${color}">${pct}%</div><div class="score-sub">${score} of ${total} correct</div><div class="results-grid"><div class="r-stat"><div class="rv" style="color:var(--green2)">${score}</div><div class="rl">Correct</div></div><div class="r-stat"><div class="rv" style="color:var(--red2)">${total-score}</div><div class="rl">Missed</div></div><div class="r-stat"><div class="rv" style="color:${color}">${pct}%</div><div class="rl">Score</div></div></div>${missedHtml}<div class="btn-row"><button class="btn btn-primary" onclick="restartQuiz('${areaId}')">Try Again</button><button class="btn btn-secondary" onclick="showScreen('progress')">Progress →</button></div></div>`;
+  activeQuiz = null;
+}
+
+function restartQuiz(areaId) {
+  const map = {'sb-quiz-area':'sb','tb-quiz-area':'tb','fp-quiz-area':'fp','regs-quiz-area':'regs'};
+  if(map[areaId]) startQuiz(map[areaId],'all');
+  else if(areaId==='mmd-quiz-area') initSimpleQuiz(areaId, MMD_QUESTIONS);
+  else if(areaId==='ladders-quiz-area') initSimpleQuiz(areaId, LADDER_QUESTIONS);
+  else if(areaId==='engine-quiz-area') initSimpleQuiz(areaId, ENGINE_QUESTIONS);
+}
+
+// ===================== PROGRESS =====================
+function renderProgress() {
+  const container = document.getElementById('progress-content');
+  if(!Object.keys(progress.by_id).length){container.innerHTML=`<div class="empty-state"><div class="icon">📊</div><p>No progress yet.<br>Complete a quiz to start tracking.</p></div>`;return;}
+  const allQs = [...SB_QUESTIONS,...TB_QUESTIONS,...FP_QUESTIONS,...MMD_QUESTIONS,...REGS_QUESTIONS,...LADDER_QUESTIONS,...ENGINE_QUESTIONS];
+  const topics = {};
+  allQs.forEach(q=>{
+    if(!topics[q.cat]) topics[q.cat]={total:0,correct:0};
+    const h = progress.by_id[q.id];
+    if(h){topics[q.cat].total+=h.total;topics[q.cat].correct+=h.correct;}
+  });
+  const topicHtml = Object.entries(topics).filter(([,v])=>v.total>0).sort((a,b)=>b[1].total-a[1].total).map(([k,v])=>{
+    const pct=Math.round(v.correct/v.total*100);
+    const c=pct>=80?'var(--green2)':pct>=60?'var(--gold2)':'var(--red2)';
+    return `<div class="score-bar-wrap"><div class="score-bar-label"><span class="topic-name">${k}</span><span class="topic-pct">${pct}% (${v.correct}/${v.total})</span></div><div class="score-bar-bg"><div class="score-bar-fill" style="width:${pct}%;background:${c}"></div></div></div>`;
+  }).join('');
+  const sessionHtml = [...progress.sessions].reverse().slice(0,10).map(s=>{
+    const c=s.pct>=80?'var(--green2)':s.pct>=60?'var(--gold2)':'var(--red2)';
+    const dt=new Date(s.date).toLocaleDateString('en-US',{month:'short',day:'numeric',hour:'2-digit',minute:'2-digit'});
+    const label=s.bank.replace('-quiz-area','').replace(/-/g,'').toUpperCase();
+    return `<tr><td style="padding:7px 11px;font-size:11px;color:var(--muted)">${dt}</td><td style="padding:7px 11px;font-size:11px;color:var(--text)">${label}</td><td style="padding:7px 11px;font-size:12px;font-family:'DM Mono';color:${c};font-weight:500">${s.pct}%</td><td style="padding:7px 11px;font-size:11px;color:var(--muted)">${s.score}/${s.total}</td></tr>`;
+  }).join('');
+  container.innerHTML = `<div style="margin-bottom:22px"><div style="font-family:'Bebas Neue',sans-serif;font-size:14px;letter-spacing:1.5px;color:var(--muted);margin-bottom:12px">ACCURACY BY TOPIC</div>${topicHtml||'<p style="color:var(--muted);font-size:12px">No topic data yet.</p>'}</div><div><div style="font-family:'Bebas Neue',sans-serif;font-size:14px;letter-spacing:1.5px;color:var(--muted);margin-bottom:12px">RECENT SESSIONS</div><table style="width:100%;border-collapse:collapse;background:var(--dark3);border-radius:6px;overflow:hidden;border:1px solid var(--border)"><thead><tr><th style="padding:7px 11px;font-size:10px;color:var(--muted);text-align:left;border-bottom:1px solid var(--border)">Date</th><th style="padding:7px 11px;font-size:10px;color:var(--muted);text-align:left;border-bottom:1px solid var(--border)">Section</th><th style="padding:7px 11px;font-size:10px;color:var(--muted);text-align:left;border-bottom:1px solid var(--border)">Score</th><th style="padding:7px 11px;font-size:10px;color:var(--muted);text-align:left;border-bottom:1px solid var(--border)">Q's</th></tr></thead><tbody>${sessionHtml||'<tr><td colspan="4" style="padding:14px;text-align:center;color:var(--muted);font-size:12px">No sessions yet</td></tr>'}</tbody></table></div><div style="margin-top:18px;text-align:center"><button class="btn btn-secondary" onclick="if(confirm('Reset all progress?')){localStorage.removeItem('fdny_progress_v2');progress={sessions:[],by_id:{}};renderProgress();updateDashStats();}">Reset All Progress</button></div>`;
+}
+
+// ===================== UTILS =====================
+function shuffle(arr){for(let i=arr.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[arr[i],arr[j]]=[arr[j],arr[i]];}return arr;}
+
+function updateCountdown(){
+  let d=localStorage.getItem('fdny_exam_date');
+  if(!d){const e=new Date();e.setDate(e.getDate()+50);d=e.toISOString();localStorage.setItem('fdny_exam_date',d);}
+  const diff=Math.ceil((new Date(d)-new Date())/86400000);
+  document.getElementById('days-left').textContent=diff>0?diff:'🎯';
+}
+
+updateDashStats();
+updateCountdown();
+</script>
+</body>
+</html>
